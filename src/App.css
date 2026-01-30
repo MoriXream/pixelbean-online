@@ -71,7 +71,34 @@ header h1 {
 header p {
   font-size: 17px;
   color: var(--ios-secondary-text);
-  margin: 0;
+  margin: 0 0 16px 0;
+}
+
+.language-selector {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.language-selector button {
+  padding: 6px 12px;
+  border: 1px solid var(--ios-border);
+  background-color: var(--ios-card-background);
+  color: var(--ios-text);
+  border-radius: var(--ios-button-radius);
+  font-size: 14px;
+  cursor: pointer;
+  transition: var(--ios-transition);
+}
+
+.language-selector button:hover {
+  background-color: var(--ios-background);
+}
+
+.language-selector button.active {
+  background-color: var(--ios-blue);
+  color: white;
+  border-color: var(--ios-blue);
 }
 
 .upload-area {

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import html2canvas from 'html2canvas';
+import { useTranslation } from 'react-i18next';
 import './App.css';
 import { BRANDS } from './palettes';
 import { BeadColor } from './types';
@@ -20,6 +21,7 @@ function findClosestColor(r: number, g: number, b: number, palette: BeadColor[])
 
 // ========== 主组件 ==========
 export default function App() {
+  const { t, i18n } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [size, setSize] = useState<number>(32);
@@ -30,6 +32,10 @@ export default function App() {
   const [colorStats, setColorStats] = useState<Record<string, number>>({});
   const [imageAspectRatio, setImageAspectRatio] = useState<number | null>(null);
   const [isExporting, setIsExporting] = useState<boolean>(false);
+
+  const changeLanguage = (lng: string) => {
+    i18n.changeLanguage(lng);
+  };
   const maxDim = size;
   let gridWidth: number, gridHeight: number;
   if (imageAspectRatio && imageAspectRatio >= 1) {
@@ -291,8 +297,22 @@ export default function App() {
   return (
     <div className="app">
       <header>
-        <h1>PixelBean Online</h1>
-        <p>上传照片，一键生成拼豆图纸 ✨</p>
+        <h1>{t('title')}</h1>
+        <p>{t('subtitle')}</p>
+        <div className="language-selector">
+          <button 
+            onClick={() => changeLanguage('zh')} 
+            className={i18n.language === 'zh' ? 'active' : ''}
+          >
+            中文
+          </button>
+          <button 
+            onClick={() => changeLanguage('en')} 
+            className={i18n.language === 'en' ? 'active' : ''}
+          >
+            English
+          </button>
+        </div>
       </header>
 
       {!image ? (
@@ -302,15 +322,15 @@ export default function App() {
         >
           <div style={{ fontSize: '64px', marginBottom: '16px', opacity: 0.7 }}>📸</div>
           <h2 style={{ margin: '0 0 8px 0', fontSize: '20px', fontWeight: '600', color: 'var(--ios-text)' }}>
-            上传图片
+            {t('uploadTitle')}
           </h2>
           <p style={{ fontSize: '16px', color: 'var(--ios-secondary-text)', margin: '0 0 16px 0', textAlign: 'center' }}>
-            将照片转换为拼豆图纸
+            {t('uploadDesc')}
           </p>
           <div style={{ display: 'flex', gap: '12px', fontSize: '14px', color: 'var(--ios-gray)' }}>
-            <span>📎 拖拽图片</span>
-            <span>⌨️ 粘贴图片</span>
-            <span>🖱️ 点击选择</span>
+            <span>{t('dragDrop')}</span>
+            <span>{t('paste')}</span>
+            <span>{t('clickSelect')}</span>
           </div>
           <input
             id="file-input"
@@ -324,7 +344,7 @@ export default function App() {
         <div className="editor">
           <div className="controls">
             <label>
-              <span>品牌</span>
+              <span>{t('brand')}</span>
               <select value={selectedBrand} onChange={(e) => setSelectedBrand(e.target.value)}>
                 {Object.values(BRANDS).map(brand => (
                   <option key={brand.key} value={brand.key}>{brand.name}</option>
@@ -332,11 +352,11 @@ export default function App() {
               </select>
             </label>
             <label>
-              <span>尺寸</span>
+              <span>{t('size')}</span>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                 <span style={{ fontSize: '13px', color: 'var(--ios-secondary-text)' }}>
                   {gridWidth}×{gridHeight}
-                  {imageAspectRatio && ` (${(imageAspectRatio).toFixed(2)}:1)`}
+                  {imageAspectRatio && t('ratio', { ratio: (imageAspectRatio).toFixed(2) })}
                 </span>
                 <input
                   type="range"
@@ -354,18 +374,18 @@ export default function App() {
                 checked={showIds}
                 onChange={(e) => setShowIds(e.target.checked)}
               />
-              <span>显示色卡ID</span>
+              <span>{t('showColorIds')}</span>
             </label>
             {showIds && (
               <label>
-                <span>显示类型</span>
+                <span>{t('displayType')}</span>
                 <select
                   value={displayType}
                   onChange={(e) => setDisplayType(e.target.value as 'id' | 'name' | 'hex')}
                 >
-                  <option value="id">ID</option>
-                  <option value="name">名称</option>
-                  <option value="hex">Hex</option>
+                  <option value="id">{t('id')}</option>
+                  <option value="name">{t('name')}</option>
+                  <option value="hex">{t('hex')}</option>
                 </select>
               </label>
             )}
@@ -375,14 +395,14 @@ export default function App() {
                 checked={showGrid}
                 onChange={(e) => setShowGrid(e.target.checked)}
               />
-              <span>显示网格</span>
+              <span>{t('showGrid')}</span>
             </label>
             <div style={{ display: 'flex', gap: '8px' }}>
               <button onClick={() => setImage(null)} style={{ backgroundColor: 'var(--ios-gray)' }}>
-                换图
+                {t('changeImage')}
               </button>
               <button onClick={handleExportPNG} disabled={isExporting}>
-                {isExporting ? '导出中...' : '导出 PNG'}
+                {isExporting ? t('exporting') : t('exportPNG')}
               </button>
             </div>
           </div>
@@ -391,7 +411,7 @@ export default function App() {
             <canvas ref={canvasRef} />
             {Object.keys(colorStats).length > 0 && (
               <div className="color-legend">
-                <h3>色卡统计 ({Object.keys(colorStats).length} 种颜色)</h3>
+                <h3>{t('colorStats', { count: Object.keys(colorStats).length })}</h3>
                 <div className="color-stats">
                   {Object.entries(colorStats)
                     .sort(([a], [b]) => a.localeCompare(b))

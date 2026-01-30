@@ -3,6 +3,8 @@
 [![React](https://img.shields.io/badge/React-18.3.1-blue.svg)](https://reactjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.5.4-blue.svg)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-5.4.21-yellow.svg)](https://vitejs.dev/)
+[![Version](https://img.shields.io/badge/version-0.2.0-green.svg)]()
+[![Vercel](https://img.shields.io/badge/deployed%20on-Vercel-black.svg)](https://pixelbean-online.vercel.app/)
 
 🖼️ **免费在线将照片转为拼豆图纸** - 支持 Perler、Artkal、Mard、盼盼等多种品牌，一键导出 PNG 格式的完整图纸和材料统计。
 
@@ -56,14 +58,37 @@ npm run dev
 npm run build
 ```
 
+### 部署到Vercel
+```bash
+# 安装Vercel CLI
+npm install -g vercel
+
+# 登录Vercel
+vercel login
+
+# 部署项目
+vercel --prod
+
+# 或使用npx
+npx vercel --prod
+```
+
 ## 📋 版本更新日志
 
-### v0.1.0 (2025-01-30)
-- ✨ **初始发布**
-- 🎨 支持图片上传和自动比例识别
-- 🏷️ 添加Perler品牌色卡支持（60种颜色）
-- 📊 实现基础色卡统计功能
-- 🎯 支持PNG格式导出
+### v0.2.0 (2026-01-30)
+- 🎨 **UI全面重设计** - 参考iOS系统风格优化界面
+- ✨ **现代化视觉效果** - 添加平滑动画、卡片布局和圆角设计
+- 📱 **响应式优化** - 改进移动端适配和触摸体验
+- 🎯 **交互增强** - 按钮波纹效果、悬停动画和加载状态
+- 🚀 **部署优化** - 配置Vercel自动部署，提升访问速度
+- 🛠️ **开发体验** - 添加Vercel配置文件，支持一键部署
+
+### v0.1.2 (2025-01-30)
+- 🎨 **智能优化**
+- 🔄 实现图片自动比例适应，无需手动选择画幅比例
+- 📊 优化色卡统计，按ID字母顺序排序
+- 🎯 移除PDF导出功能，专注PNG导出体验
+- 🧹 清理代码，移除未使用的依赖
 
 ### v0.1.1 (2025-01-30)
 - 🏷️ **新增品牌支持**
@@ -72,12 +97,12 @@ npm run build
 - ➕ 添加盼盼品牌色卡（40种颜色）
 - 🎯 优化PNG导出功能，包含完整统计信息
 
-### v0.1.2 (2025-01-30)
-- 🎨 **智能优化**
-- 🔄 实现图片自动比例适应，无需手动选择画幅比例
-- 📊 优化色卡统计，按ID字母顺序排序
-- 🎯 移除PDF导出功能，专注PNG导出体验
-- 🧹 清理代码，移除未使用的依赖
+### v0.1.0 (2025-01-30)
+- ✨ **初始发布**
+- 🎨 支持图片上传和自动比例识别
+- 🏷️ 添加Perler品牌色卡支持（60种颜色）
+- 📊 实现基础色卡统计功能
+- 🎯 支持PNG格式导出
 
 ## 🛠️ 技术栈
 
@@ -102,6 +127,7 @@ pixelbean-online/
 │   └── palettes.ts      # 品牌色卡数据
 ├── index.html
 ├── package.json
+├── vercel.json          # Vercel部署配置
 ├── tsconfig.json
 ├── tsconfig.node.json
 └── vite.config.ts

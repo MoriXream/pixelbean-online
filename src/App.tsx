@@ -29,6 +29,7 @@ export default function App() {
   const [selectedBrand, setSelectedBrand] = useState<string>('perler');
   const [colorStats, setColorStats] = useState<Record<string, number>>({});
   const [imageAspectRatio, setImageAspectRatio] = useState<number | null>(null);
+  const [isExporting, setIsExporting] = useState<boolean>(false);
   const maxDim = size;
   let gridWidth: number, gridHeight: number;
   if (imageAspectRatio && imageAspectRatio >= 1) {
@@ -205,79 +206,84 @@ export default function App() {
 
   // 导出 PNG
   const handleExportPNG = async () => {
-    if (!canvasRef.current || !image) return;
+    if (!canvasRef.current || !image || isExporting) return;
 
-    const printContainer = document.createElement("div");
-    printContainer.style.position = "fixed";
-    printContainer.style.left = "-9999px";
-    printContainer.style.padding = "20px";
-    printContainer.style.fontFamily = "Arial, sans-serif";
-    printContainer.style.backgroundColor = "#fff";
-    printContainer.style.display = "flex";
-    printContainer.style.flexDirection = "column";
-    printContainer.style.alignItems = "center";
-    printContainer.style.gap = "20px";
-    document.body.appendChild(printContainer);
+    setIsExporting(true);
+    try {
+      const printContainer = document.createElement("div");
+      printContainer.style.position = "fixed";
+      printContainer.style.left = "-9999px";
+      printContainer.style.padding = "20px";
+      printContainer.style.fontFamily = "Arial, sans-serif";
+      printContainer.style.backgroundColor = "#fff";
+      printContainer.style.display = "flex";
+      printContainer.style.flexDirection = "column";
+      printContainer.style.alignItems = "center";
+      printContainer.style.gap = "20px";
+      document.body.appendChild(printContainer);
 
-    // 复制canvas
-    const canvasClone = document.createElement("canvas");
-    canvasClone.width = canvasRef.current.width;
-    canvasClone.height = canvasRef.current.height;
-    const cloneCtx = canvasClone.getContext("2d")!;
-    cloneCtx.drawImage(canvasRef.current, 0, 0);
-    printContainer.appendChild(canvasClone);
+      // 复制canvas
+      const canvasClone = document.createElement("canvas");
+      canvasClone.width = canvasRef.current.width;
+      canvasClone.height = canvasRef.current.height;
+      const cloneCtx = canvasClone.getContext("2d")!;
+      cloneCtx.drawImage(canvasRef.current, 0, 0);
+      printContainer.appendChild(canvasClone);
 
-    // 色卡统计
-    if (Object.keys(colorStats).length > 0) {
-      const legend = document.createElement("div");
-      legend.style.display = "flex";
-      legend.style.flexWrap = "wrap";
-      legend.style.gap = "10px";
-      legend.style.justifyContent = "center";
-      legend.style.maxWidth = "800px";
+      // 色卡统计
+      if (Object.keys(colorStats).length > 0) {
+        const legend = document.createElement("div");
+        legend.style.display = "flex";
+        legend.style.flexWrap = "wrap";
+        legend.style.gap = "10px";
+        legend.style.justifyContent = "center";
+        legend.style.maxWidth = "800px";
 
-      Object.entries(colorStats)
-        .sort(([a], [b]) => a.localeCompare(b))
-        .forEach(([colorId, count]) => {
-          const colorInfo = BRANDS[selectedBrand].colors.find(c => c.id === colorId);
-          const box = document.createElement("div");
-          box.style.display = "flex";
-          box.style.alignItems = "center";
-          box.style.gap = "6px";
-          box.style.background = "#f8f9fa";
-          box.style.padding = "6px 10px";
-          box.style.borderRadius = "6px";
-          box.style.border = "1px solid #dee2e6";
-          box.style.fontSize = "12px";
+        Object.entries(colorStats)
+          .sort(([a], [b]) => a.localeCompare(b))
+          .forEach(([colorId, count]) => {
+            const colorInfo = BRANDS[selectedBrand].colors.find(c => c.id === colorId);
+            const box = document.createElement("div");
+            box.style.display = "flex";
+            box.style.alignItems = "center";
+            box.style.gap = "6px";
+            box.style.background = "#f8f9fa";
+            box.style.padding = "6px 10px";
+            box.style.borderRadius = "6px";
+            box.style.border = "1px solid #dee2e6";
+            box.style.fontSize = "12px";
 
-          const swatch = document.createElement("div");
-          swatch.style.width = "16px";
-          swatch.style.height = "16px";
-          swatch.style.backgroundColor = colorInfo?.hex || '#000';
-          swatch.style.border = "1px solid #333";
-          swatch.style.borderRadius = "2px";
+            const swatch = document.createElement("div");
+            swatch.style.width = "16px";
+            swatch.style.height = "16px";
+            swatch.style.backgroundColor = colorInfo?.hex || '#000';
+            swatch.style.border = "1px solid #333";
+            swatch.style.borderRadius = "2px";
 
-          const label = document.createElement("span");
-          label.textContent = `${colorId} ${colorInfo?.name || ''} × ${count}`;
-          label.style.color = "#495057";
+            const label = document.createElement("span");
+            label.textContent = `${colorId} ${colorInfo?.name || ''} × ${count}`;
+            label.style.color = "#495057";
 
-          box.appendChild(swatch);
-          box.appendChild(label);
-          legend.appendChild(box);
-        });
+            box.appendChild(swatch);
+            box.appendChild(label);
+            legend.appendChild(box);
+          });
 
-      printContainer.appendChild(legend);
+        printContainer.appendChild(legend);
+      }
+
+      // 生成 PNG
+      const canvasImg = await html2canvas(printContainer, { scale: 2, backgroundColor: "#fff" });
+      const imgData = canvasImg.toDataURL("image/png");
+      const link = document.createElement('a');
+      link.download = `PixelBean_${gridWidth}x${gridHeight}.png`;
+      link.href = imgData;
+      link.click();
+
+      document.body.removeChild(printContainer);
+    } finally {
+      setIsExporting(false);
     }
-
-    // 生成 PNG
-    const canvasImg = await html2canvas(printContainer, { scale: 2, backgroundColor: "#fff" });
-    const imgData = canvasImg.toDataURL("image/png");
-    const link = document.createElement('a');
-    link.download = `PixelBean_${gridWidth}x${gridHeight}.png`;
-    link.href = imgData;
-    link.click();
-
-    document.body.removeChild(printContainer);
   };
 
 
@@ -294,7 +300,18 @@ export default function App() {
           className="upload-area"
           onClick={() => document.getElementById('file-input')?.click()}
         >
-          <p>📷 点击上传图片 / 支持粘贴或拖拽</p>
+          <div style={{ fontSize: '64px', marginBottom: '16px', opacity: 0.7 }}>📸</div>
+          <h2 style={{ margin: '0 0 8px 0', fontSize: '20px', fontWeight: '600', color: 'var(--ios-text)' }}>
+            上传图片
+          </h2>
+          <p style={{ fontSize: '16px', color: 'var(--ios-secondary-text)', margin: '0 0 16px 0', textAlign: 'center' }}>
+            将照片转换为拼豆图纸
+          </p>
+          <div style={{ display: 'flex', gap: '12px', fontSize: '14px', color: 'var(--ios-gray)' }}>
+            <span>📎 拖拽图片</span>
+            <span>⌨️ 粘贴图片</span>
+            <span>🖱️ 点击选择</span>
+          </div>
           <input
             id="file-input"
             type="file"
@@ -307,7 +324,7 @@ export default function App() {
         <div className="editor">
           <div className="controls">
             <label>
-              品牌:
+              <span>品牌</span>
               <select value={selectedBrand} onChange={(e) => setSelectedBrand(e.target.value)}>
                 {Object.values(BRANDS).map(brand => (
                   <option key={brand.key} value={brand.key}>{brand.name}</option>
@@ -315,15 +332,21 @@ export default function App() {
               </select>
             </label>
             <label>
-              尺寸: {gridWidth}×{gridHeight} {imageAspectRatio ? `(原始比例: ${(imageAspectRatio).toFixed(2)}:1)` : ''}
-              <input
-                type="range"
-                min="16"
-                max="96"
-                value={size}
-                onChange={(e) => setSize(Number(e.target.value))}
-                className="slider"
-              />
+              <span>尺寸</span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <span style={{ fontSize: '13px', color: 'var(--ios-secondary-text)' }}>
+                  {gridWidth}×{gridHeight}
+                  {imageAspectRatio && ` (${(imageAspectRatio).toFixed(2)}:1)`}
+                </span>
+                <input
+                  type="range"
+                  min="16"
+                  max="96"
+                  value={size}
+                  onChange={(e) => setSize(Number(e.target.value))}
+                  className="slider"
+                />
+              </div>
             </label>
             <label>
               <input
@@ -331,11 +354,11 @@ export default function App() {
                 checked={showIds}
                 onChange={(e) => setShowIds(e.target.checked)}
               />
-              显示色卡ID
+              <span>显示色卡ID</span>
             </label>
             {showIds && (
               <label>
-                显示类型:
+                <span>显示类型</span>
                 <select
                   value={displayType}
                   onChange={(e) => setDisplayType(e.target.value as 'id' | 'name' | 'hex')}
@@ -352,10 +375,16 @@ export default function App() {
                 checked={showGrid}
                 onChange={(e) => setShowGrid(e.target.checked)}
               />
-              显示网格
+              <span>显示网格</span>
             </label>
-            <button onClick={() => setImage(null)}>换图</button>
-            <button onClick={handleExportPNG}>导出 PNG</button>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <button onClick={() => setImage(null)} style={{ backgroundColor: 'var(--ios-gray)' }}>
+                换图
+              </button>
+              <button onClick={handleExportPNG} disabled={isExporting}>
+                {isExporting ? '导出中...' : '导出 PNG'}
+              </button>
+            </div>
           </div>
 
           <div className="preview">
